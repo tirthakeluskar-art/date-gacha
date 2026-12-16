@@ -29,8 +29,9 @@ h1,h2,.serif{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-weight
 #top{position:fixed;top:0;left:0;right:0;padding:calc(var(--st) + 10px) calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);display:flex;align-items:center;gap:8px;z-index:5}
 #top h1{display:none;margin:0 10px 0 4px;font-size:30px;white-space:nowrap}
 .pill{min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 4px 14px rgba(40,70,58,.08);display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:400;white-space:nowrap}
-#sum{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px;max-width:62vw;text-align:left}
-#top .sp{flex:1}
+#sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px;text-align:left}
+#top .sp{flex:0}
+#top .pill:not(#sum){flex:0 0 auto}
 #jarB b{font-weight:500;background:var(--btn);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:20px}
 #dialBtn{position:fixed;z-index:3;border-radius:50%;width:90px;height:90px;transform:translate(-50%,-50%);left:50%;top:70%}
 #hint{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 58px);text-align:center;font-size:15px;color:var(--soft);z-index:2;pointer-events:none;transition:opacity .4s}
@@ -435,8 +436,8 @@ function drawNote(m){
  const go=(ctx,H)=>{
   const hits=[];
   if(H){ctx.clearRect(0,0,W,H);ctx.fillStyle="#fbf8f1";ctx.beginPath();ctx.roundRect?ctx.roundRect(4,4,W-8,H-8,40):ctx.rect(4,4,W-8,H-8);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="rgba(40,50,45,.08)";ctx.stroke();
-   const g=ctx.createLinearGradient(0,H/3-30,0,H/3+30);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.5,"rgba(60,50,30,.05)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(8,H/3-30,W-16,60);
-   const g2=ctx.createLinearGradient(0,2*H/3-30,0,2*H/3+30);g2.addColorStop(0,"rgba(0,0,0,0)");g2.addColorStop(.5,"rgba(255,255,255,.7)");g2.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g2;ctx.fillRect(8,2*H/3-30,W-16,60);for(let i=0;i<5000;i++){ctx.fillStyle=Math.random()<.5?"rgba(120,100,70,.05)":"rgba(255,255,255,.35)";ctx.fillRect(8+Math.random()*(W-16),8+Math.random()*(H-16),1.5,1.5)}}
+   const g=ctx.createLinearGradient(0,H/3-30,0,H/3+30);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(60,50,30,.05)");g.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.fillRect(8,H/3-30,W-16,60);
+   const g2=ctx.createLinearGradient(0,2*H/3-30,0,2*H/3+30);g2.addColorStop(0,"rgba(255,255,255,0)");g2.addColorStop(.5,"rgba(255,255,255,.45)");g2.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g2;ctx.fillRect(8,2*H/3-30,W-16,60);for(let i=0;i<5000;i++){ctx.fillStyle=Math.random()<.5?"rgba(120,100,70,.05)":"rgba(255,255,255,.35)";ctx.fillRect(8+Math.random()*(W-16),8+Math.random()*(H-16),1.5,1.5)}}
   const ink="#26302c",soft="#6c7a73";let y=0;
   const text=(t,font,col,lh,maxL,x=PAD,mw=W-2*PAD)=>{ctx.font=font;ctx.fillStyle=col;const ls=wrapT(ctx,t,mw,maxL);ls.forEach(l=>{y+=lh;ctx.fillText(l,x,y)});return ls.length};
   if(m.type==="one"){
@@ -561,13 +562,14 @@ function init3D(){
  add(lathe([[0,1.15],[1.08,1.15],[1.1,1.17],[1.075,1.215],[.93,1.29],[.7,1.335],[0,1.335]]),chrome);
  const GC=new T.Vector3(0,2.38,0),GR=1.25;
  const back=new T.Mesh(new T.SphereGeometry(GR*.995,64,48),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transparent:true,opacity:.06,envMapIntensity:1.4,side:T.BackSide,depthWrite:false}));back.position.copy(GC);back.renderOrder=0;M.add(back);
- const globe=new T.Mesh(new T.SphereGeometry(GR,96,64),new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.02,transparent:true,opacity:.09,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.4,depthWrite:false}));globe.position.copy(GC);globe.renderOrder=3;M.add(globe);
- const rim=new T.Mesh(new T.SphereGeometry(GR*1.003,64,48),new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,vertexShader:"varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",fragmentShader:"varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(vN,vV)),3.);gl_FragColor=vec4(.95,1.,.98,f*.55);}"}));rim.position.copy(GC);rim.renderOrder=4;M.add(rim);
+ const globe=new T.Mesh(new T.SphereGeometry(GR,96,64),new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.02,transparent:true,opacity:.15,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.4,depthWrite:false}));globe.position.copy(GC);globe.renderOrder=3;M.add(globe);
+ const rim=new T.Mesh(new T.SphereGeometry(GR*1.003,64,48),new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,vertexShader:"varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",fragmentShader:"varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(vN,vV)),2.4);gl_FragColor=vec4(.92,.98,.96,f*.85);}"}));rim.position.copy(GC);rim.renderOrder=4;M.add(rim);
  // window reflections on the glass
  {const hm=o=>new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});const H=Math.PI/2;
   [[H-.78,.2,.5,.75,.42],[H-.5,.05,.55,.62,.3],[H+.55,.12,1.55,.3,.16]].forEach(([ps,pl,ts,tl,o])=>{const m=new T.Mesh(new T.SphereGeometry(GR*1.006,24,24,ps,pl,ts,tl),hm(o));m.position.copy(GC);m.renderOrder=5;M.add(m)})}
  add(lathe([[0,.25],[.1,.245],[.22,.2],[.33,.12],[.41,.03],[.43,0],[.4,-.035],[0,-.035]]),chrome,GC.y+GR-.08);
  add(new T.SphereGeometry(.075,32,16),chrome,GC.y+GR+.2);
+ {const t=add(new T.TorusGeometry(.415,.022,12,96),chrome,GC.y+GR-.11);t.rotation.x=Math.PI/2}
  // front: brushed plate, coin slot, turning handle
  const dialY=.8,dialZ=1.205;
  const dial=new T.Group();dial.position.set(0,dialY,dialZ);M.add(dial);
